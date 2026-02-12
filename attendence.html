@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #764ba2;
+        }
+
+        .attendance-list {
+            margin-top: 30px;
+        }
+
+        .attendance-list h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .attendance-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f5f5f5;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .student-name {
+            font-weight: bold;
+            color: #333;
+            flex: 1;
+        }
+
+        .status-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .status-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .present-btn {
+            background: #4caf50;
+            color: white;
+        }
+
+        .present-btn:hover {
+            background: #45a049;
+        }
+
+        .present-btn.active {
+            background: #2e7d32;
+            transform: scale(1.05);
+        }
+
+        .absent-btn {
+            background: #f44336;
+            color: white;
+        }
+
+        .absent-btn:hover {
+            background: #da190b;
+        }
+
+        .absent-btn.active {
+            background: #c62828;
+            transform: scale(1.05);
+        }
+
+        .delete-btn {
+            padding: 6px 12px;
+            background: #ff9800;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .delete-btn:hover {
+            background: #e68900;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #ddd;
+        }
+
+        .stat-box {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Attendance App</h1>
+
+        <div class="input-group">
+            <input 
+                type="text" 
+                id="studentName" 
+                placeholder="Student ka naam likho..."
+                onkeypress="if(event.key === 'Enter') addStudent()"
+            >
+            <button onclick="addStudent()">Add</button>
+        </div>
+
+        <div class="stats" id="statsContainer" style="display: none;">
+            <div class="stat-box">
+                <div class="stat-label">Total</div>
+                <div class="stat-value" id="totalCount">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Present</div>
+                <div class="stat-value" id="presentCount">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Absent</div>
+                <div class="stat-value" id="absentCount">0</div>
+            </div>
+        </div>
+
+        <div class="attendance-list">
+            <h2>Student List:</h2>
+            <div id="attendanceContainer" class="empty-message">
+                Kisi ko add kro attendance lene ke liye...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let students = [];
+
+        function addStudent() {
+            const input = document.getElementById('studentName');
+            const name = input.value.trim();
+
+            if (name === '') {
+                alert('Please enter student name');
+                return;
+            }
+
+            const student = {
+                id: Date.now(),
+                name: name,
+                status: null
+            };
+
+            students.push(student);
+            input.value = '';
+            input.focus();
+            render();
+        }
+
+        function markAttendance(id, status) {
+            const student = students.find(s => s.id === id);
+            if (student) {
+                student.status = student.status === status ? null : status;
+                render();
+            }
+        }
+
+        function deleteStudent(id) {
+            students = students.filter(s => s.id !== id);
+            render();
+        }
+
+        function render() {
+            const container = document.getElementById('attendanceContainer');
+            const statsContainer = document.getElementById('statsContainer');
+
+            if (students.length === 0) {
+                container.innerHTML = '<div class="empty-message">Kisi ko add kro attendance lene ke liye...</div>';
+                statsContainer.style.display = 'none';
+                return;
+            }
+
+            statsContainer.style.display = 'flex';
+            let html = '';
+
+            students.forEach(student => {
+                const presentClass = student.status === 'present' ? 'active' : '';
+                const absentClass = student.status === 'absent' ? 'active' : '';
+
+                html += `
+                    <div class="attendance-item">
+                        <div class="student-name">${student.name}</div>
+                        <div class="status-buttons">
+                            <button class="status-btn present-btn ${presentClass}" onclick="markAttendance(${student.id}, 'present')">Present</button>
+                            <button class="status-btn absent-btn ${absentClass}" onclick="markAttendance(${student.id}, 'absent')">Absent</button>
+                            <button class="delete-btn" onclick="deleteStudent(${student.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+
+            // Update stats
+            const total = students.length;
+            const present = students.filter(s => s.status === 'present').length;
+            const absent = students.filter(s => s.status === 'absent').length;
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('presentCount').textContent = present;
+            document.getElementById('absentCount').textContent = absent;
+        }
+
+        // Initial render
+        render();
+    </script>
+</body>
+</html>
