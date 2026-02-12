@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+        }
+        
+        .question p {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .options label {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .options label:hover {
+            background: #e0e0e0;
+        }
+        
+        .options input[type="radio"] {
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+        
+        button:hover {
+            background: #764ba2;
+        }
+        
+        .result {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f0f0f0;
+            border-radius: 5px;
+        }
+        
+        .result.show {
+            display: block;
+        }
+        
+        .result h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Simple Quiz</h1>
+        
+        <form id="quizForm">
+            <div class="question">
+                <p>1. What is the capital of France?</p>
+                <div class="options">
+                    <label>
+                        <input type="radio" name="q1" value="wrong1">
+                        London
+                    </label>
+                    <label>
+                        <input type="radio" name="q1" value="correct">
+                        Paris
+                    </label>
+                    <label>
+                        <input type="radio" name="q1" value="wrong2">
+                        Berlin
+                    </label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <p>2. What is 5 + 3?</p>
+                <div class="options">
+                    <label>
+                        <input type="radio" name="q2" value="wrong1">
+                        6
+                    </label>
+                    <label>
+                        <input type="radio" name="q2" value="correct">
+                        8
+                    </label>
+                    <label>
+                        <input type="radio" name="q2" value="wrong2">
+                        10
+                    </label>
+                </div>
+            </div>
+            
+            <div class="question">
+                <p>3. What color is the sky on a clear day?</p>
+                <div class="options">
+                    <label>
+                        <input type="radio" name="q3" value="correct">
+                        Blue
+                    </label>
+                    <label>
+                        <input type="radio" name="q3" value="wrong1">
+                        Green
+                    </label>
+                    <label>
+                        <input type="radio" name="q3" value="wrong2">
+                        Red
+                    </label>
+                </div>
+            </div>
+            
+            <button type="button" onclick="submitQuiz()">Submit Quiz</button>
+        </form>
+        
+        <div class="result" id="result">
+            <h2 id="resultMessage"></h2>
+            <p id="resultScore"></p>
+        </div>
+    </div>
+    
+    <script>
+        function submitQuiz() {
+            let score = 0;
+            const answers = ['q1', 'q2', 'q3'];
+            
+            for (let question of answers) {
+                const selected = document.querySelector(`input[name="${question}"]:checked`);
+                if (selected && selected.value === 'correct') {
+                    score++;
+                }
+            }
+            
+            showResult(score);
+        }
+        
+        function showResult(score) {
+            const resultDiv = document.getElementById('result');
+            const resultMessage = document.getElementById('resultMessage');
+            const resultScore = document.getElementById('resultScore');
+            
+            resultMessage.innerHTML = score >= 2 ? '🎉 Great Job!' : '📚 Try Again!';
+            resultScore.innerHTML = `You scored: ${score} out of 3`;
+            
+            resultDiv.classList.add('show');
+        }
+    </script>
+</body>
+</html>
